@@ -1,0 +1,60 @@
+# Settings and helpers, dot-sourced by every script.
+
+$Global:FP = @{
+    Root              = 'C:\Unattend'
+    LogDir            = 'C:\Unattend\logs'
+    StateDir          = 'C:\Unattend\state'
+    TaskName          = 'Unattend-Updates'
+    MaxUpdatePasses   = 15
+    SkipTitleRegex    = 'Windows 11|Defender|Antimalware|Malicious Software Removal|Security platform|Security Intelligence'
+    SkipCategories    = @('Upgrades', 'Definition Updates')
+    FlareInstallerUrl = 'https://raw.githubusercontent.com/mandiant/flare-vm/main/install.ps1'
+    FlareConfig       = 'C:\Unattend\flare-config.xml'
+    FlarePassword     = '{{PASSWORD}}'   # empty: install.ps1 -noPassword
+    FlareDoneTask     = 'Unattend-FlareDone'
+    FlareTimeoutHours = 12
+}
+
+foreach ($d in $FP.LogDir, $FP.StateDir) {
+    if (-not (Test-Path $d)) { New-Item -ItemType Directory -Path $d -Force | Out-Null }
+}
+
+function Write-Log {
+    param([string]$Message, [string]$Level = 'INFO')
+    $line = '{0} [{1}] {2}' -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $Level, $Message
+    $color = switch ($Level) { 'WARN' { 'Yellow' } 'ERROR' { 'Red' } 'OK' { 'Green' } default { 'Gray' } }
+    Write-Host $line -ForegroundColor $color
+    Add-Content -Path (Join-Path $FP.LogDir 'unattend.log') -Value $line
+}
+
+function Test-NormalBoot {
+    (Get-CimInstance Win32_ComputerSystem).BootupState -eq 'Normal boot'
+}
+
+function Register-LogonTask {
+    param([string]$Name, [string]$Script, [switch]$Hidden)
+    $user      = "$env:USERDOMAIN\$env:USERNAME"
+    $style     = if ($Hidden) { '-WindowStyle Hidden ' } else { '' }
+    $action    = New-ScheduledTaskAction -Execute 'powershell.exe' `
+                 -Argument "$style-NoProfile -ExecutionPolicy Bypass -File `"$Script`""
+    $trigger   = New-ScheduledTaskTrigger -AtLogOn -User $user
+    $trigger.Delay = 'PT20S'
+    $principal = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Highest
+    $settings  = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries `
+                 -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew
+    Register-ScheduledTask -TaskName $Name -Action $action -Trigger $trigger `
+        -Principal $principal -Settings $settings -Force | Out-Null
+    Write-Log "Scheduled task '$Name' registered"
+}
+
+function Set-Reg {
+    param([string]$Path, [string]$Name, $Value, [string]$Type = 'DWord')
+    try {
+        if (-not (Test-Path $Path)) { New-Item -Path $Path -Force -ErrorAction Stop | Out-Null }
+        New-ItemProperty -Path $Path -Name $Name -Value $Value -PropertyType $Type -Force -ErrorAction Stop | Out-Null
+        return $true
+    } catch {
+        Write-Log "Could not set $Path\$Name : $($_.Exception.Message)" 'WARN'
+        return $false
+    }
+}

@@ -1,0 +1,42 @@
+# Windows settings for create_iso.py. Every entry is required; commented-out lines are alternatives.
+
+[account]
+# Local administrator with autologon. 1-20 characters, no spaces.
+username = "Peter"
+# Empty = no password
+password = ""
+# password = "passwd"
+
+[windows]
+# Must match the VM: "bios" (VirtualBox default) or "efi" (VMware default)
+firmware = "bios"
+# firmware = "efi"
+
+# Generic Pro key: selects the edition, does not activate. Must match edition.
+product_key = "VK7JG-NPHTM-C97JM-9MPGT-3V66T"
+# product_key = "XXXXX-XXXXX-XXXXX-XXXXX-XXXXX"
+
+# Edition to install from the multi-edition ISO (Home, Education, Pro, ...); see README > Caveats
+edition = "Windows 10 Pro"
+
+timezone = "UTC"
+# timezone = "W. Europe Standard Time"
+
+# Display language: the language picked for the ISO download ("English (United States)" = en-US)
+ui_language = "en-US"
+# ui_language = "en-GB"   # "English International" ISO
+
+# Language for non-Unicode programs
+system_locale = "en-US"
+# system_locale = "ru-RU"
+
+# Date, time, number and currency formats
+user_locale = "en-US"
+# user_locale = "de-DE"
+
+# Keyboard layouts, the first is the default
+input_locale = ["en-US"]
+# input_locale = ["en-US", "de-DE", "ru-RU"]
+# input_locale = ["0409:00000409", "0407:00000407"]   # as LCID:layout
+
+# Extra languages for FLARE-VM: <locales> in the FLARE-VM config
