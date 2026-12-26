@@ -1,6 +1,6 @@
 # analysis-vm-autounattend
 
-Builds an ISO that installs Windows 10 and FLARE-VM fully unattended in a VM you create (unofficial).
+Builds an ISO that installs Windows 10 and FLARE-VM fully unattended in a VM you create.
 
 ```
 create_iso.py                        creates the ISO from a TOML and a FLARE-VM config
