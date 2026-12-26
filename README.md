@@ -33,7 +33,7 @@ scripts/disable-defender.ps1         helper: Defender/SmartScreen off (used by 1
 4. **First logon** (`2_setup`): tweaks, reboot into Safe Mode.
 5. **Safe Mode** (`3_safemode`): disable the Defender services, reboot.
 6. **Updates** (`4_update`): install and reboot until none are left (max 15 passes). Skips Windows 11, Defender and MSRT updates.
-7. **Finalize** (`5_finalize`): disable Windows Update, verify Defender. If it is still active, stop with manual steps.
+7. **Finalize** (`5_finalize`): disable Windows Update, verify Defender. If it is still active, automated setup stops; proceed manually steps.
 8. **FLARE-VM** (`6_flare`): `install.ps1 -password <pw> -noWait -noGui -noChecks -customConfig flare-config.xml`
    (`-noPassword` instead if the password is empty), only if Defender is off.
 9. **Done** (`7_flare-done`): message box listing failed packages (warning after 12 h).
